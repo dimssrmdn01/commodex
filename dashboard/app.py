@@ -7,6 +7,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 
 import styling
+import komoditas
 from styling import THEME
 
 st.set_page_config(page_title="Commodex", page_icon="🪙", layout="wide")
@@ -170,8 +171,8 @@ c3.metric("Data pertama", asset_df["last_updated_at"].min().strftime("%d %b %Y")
 c4.metric("Update terakhir (WIB)", latest["last_updated_at"].strftime("%d %b %H:%M"))
 
 st.markdown("<br>", unsafe_allow_html=True)
-tab_price, tab_daily, tab_all, tab_health = st.tabs(
-    ["Harga", "Ringkasan harian", "Semua aset", "Pipeline health"]
+tab_price, tab_daily, tab_all, tab_health, tab_komoditas = st.tabs(
+    ["Harga", "Ringkasan harian", "Semua aset", "Pipeline health", "Komoditas"]
 )
 
 with tab_price:
@@ -305,7 +306,10 @@ with tab_health:
         st.dataframe(per_day, hide_index=True, use_container_width=True)
     except Exception as exc:
         st.warning(f"Data pipeline health belum bisa dimuat ({type(exc).__name__}).")
-        
+
+with tab_komoditas:
+    komoditas.render(run_query)
+           
 with st.expander("Tentang data ini"):
     st.markdown(
         "- **Sumber:** CoinGecko API.\n"
