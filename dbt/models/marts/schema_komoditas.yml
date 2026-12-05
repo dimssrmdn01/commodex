@@ -2,19 +2,32 @@ version: 2
 
 models:
   - name: fct_harga_komoditas_harian
-    columns:
-      - name: asset_id
-        tests:
-          - not_null
-      - name: date_key
-        tests:
-          - not_null
-      - name: avg_price_usd
-        tests:
-          - not_null
-    tests:
+    description: "Gold layer: satu baris per komoditas per hari, hasil agregasi snapshot Silver. Harga dalam USD per satuan komoditas."
+    data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
               - asset_id
               - date_key
+    columns:
+      - name: asset_id
+        description: "Slug komoditas dari API Ninjas (gold, silver, crude_oil, brent_crude_oil)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['gold', 'silver', 'crude_oil', 'brent_crude_oil']
+      - name: date_key
+        description: "Tanggal sesi perdagangan, diturunkan dari last_updated_at."
+        tests:
+          - not_null
+      - name: unit
+        description: "Satuan harga (troy_ounce, barrel, dan seterusnya)."
+      - name: avg_price_usd
+        description: "Rata-rata harga dalam dolar AS pada hari tersebut."
+        tests:
+          - not_null
+      - name: max_change_24h_pct
+        description: "Perubahan 24 jam tertinggi pada hari tersebut. Satuan aslinya dari API belum terverifikasi sebagai persen."
+      - name: total_datapoints
+        description: "Jumlah snapshot yang dipakai untuk agregasi hari itu."
