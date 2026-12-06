@@ -6,8 +6,12 @@ import streamlit as st
 import styling
 from styling import THEME
 
-LABELS = {"gold": "Emas", "silver": "Perak", "crude_oil": "Minyak mentah"}
-
+LABELS = {
+    "gold": "Emas",
+    "silver": "Perak",
+    "crude_oil": "Minyak mentah",
+    "brent_crude_oil": "Minyak Brent",
+}
 def render(run_query) -> None:
     try:
         df = run_query(
