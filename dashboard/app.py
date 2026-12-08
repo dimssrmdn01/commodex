@@ -339,7 +339,9 @@ with tab_all:
 
 with tab_health:
     try:
-        counts, per_day = load_health()
+        counts, per_day = load_commodity_health() if is_komoditas else load_health()
+        sumber = "API Ninjas" if is_komoditas else "CoinGecko"
+        n_aset = 4 if is_komoditas else 5
         bronze, silver, gold = int(counts["bronze"]), int(counts["silver"]), int(counts["gold"])
         dropped = bronze - silver
         last_ingest = pd.Timestamp(counts["last_ingest"]).tz_localize("UTC").tz_convert(TZ)
@@ -355,8 +357,8 @@ with tab_health:
         )
         h4.metric("Gold (baris harian)", f"{gold:,}")
         st.caption(
-            "Angka di atas untuk data kripto. Silver membuang baris yang sama persis (aset dan timestamp dari CoinGecko). "
-            "Nilai 0 berarti setiap run membawa data baru."
+            f"Angka di atas untuk data {kind.lower()}. Silver membuang baris yang sama persis "
+            f"(aset dan timestamp dari {sumber}). Nilai 0 berarti setiap run membawa data baru."
         )
 
         msg = f"Ingestion terakhir: {last_ingest:%d %b %Y %H:%M} WIB ({age_h:.1f} jam lalu)."
@@ -376,7 +378,7 @@ with tab_health:
         fig_h.update_xaxes(dtick=86400000, tickformat="%d %b")
         st.plotly_chart(styling.style_fig(fig_h, height=300), use_container_width=True)
         st.caption(
-            "Satu run menulis 5 baris kripto ke Bronze (satu per aset). "
+            f"Satu run menulis {n_aset} baris {kind.lower()} ke Bronze (satu per aset). "
             "Setiap push ke `main` juga memicu ingestion, jadi lebih dari satu run per hari itu normal."
         )
         st.dataframe(
