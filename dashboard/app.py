@@ -120,6 +120,30 @@ def load_health():
     return counts, per_day
 
 
+@st.cache_data(ttl=600, show_spinner=False)
+def load_commodity_health():
+    counts = run_query(
+        """
+        select
+            (select count(*) from public.bronze_harga_komoditas) as bronze,
+            (select count(*) from public.stg_harga_komoditas) as silver,
+            (select count(*) from public.fct_harga_komoditas_harian) as gold,
+            (select max(ingested_at::timestamp) from public.bronze_harga_komoditas) as last_ingest
+        """
+    ).iloc[0]
+    per_day = run_query(
+        """
+        select ingested_at::timestamp::date as hari,
+               count(*) as baris,
+               count(distinct date_trunc('minute', ingested_at::timestamp)) as run
+        from public.bronze_harga_komoditas
+        group by 1
+        order by 1
+        """
+    )
+    return counts, per_day
+
+
 def fmt_price(value: float, currency: str) -> str:
     if currency == "IDR":
         return f"Rp {value:,.0f}"
