@@ -117,7 +117,7 @@ div[data-testid="stMetricDelta"] { font-family: 'JetBrains Mono', monospace; fon
 .tcard.active::before { background: linear-gradient(140deg, #FFD866, rgba(255,216,102,0.15) 45%, #FFB84D); }
 .tname { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 500; }
 .tprice { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 1.1rem; margin: 5px 0 6px 0; white-space: nowrap; letter-spacing: -0.3px; }
-.tchg { display: inline-flex; align-items: center; gap: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 500; padding: 2px 8px; border-radius: 999px; }
+.tchg { display: inline-flex; align-self: flex-start; align-items: center; gap: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 500; padding: 2px 8px; border-radius: 999px; }
 .tchg.up { color: var(--up); background: rgba(61,220,151,0.12); }
 .tchg.down { color: var(--down); background: rgba(255,107,107,0.12); }
 .tcard svg { width: 100%; height: 36px; margin-top: 8px; display: block; }

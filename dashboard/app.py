@@ -204,9 +204,11 @@ if asset_df.empty:
 latest = asset_df.iloc[-1]
 
 # ---------- ticker ----------
+ticker_labels = komoditas.LABELS if is_komoditas else ASSET_LABELS
+ticker_df = comm_prices if is_komoditas else prices
 items = []
-for key, name in ASSET_LABELS.items():
-    sub = prices[prices["asset_id"] == key]
+for key, name in ticker_labels.items():
+    sub = ticker_df[ticker_df["asset_id"] == key]
     if sub.empty:
         continue
     last = sub.iloc[-1]
@@ -219,8 +221,7 @@ for key, name in ASSET_LABELS.items():
             spark=sub[price_col].tail(30).tolist(),
         )
     )
-if not is_komoditas:
-    styling.ticker(items, active=asset)
+styling.ticker(items, active=asset)
 
 # ---------- KPI ----------
 c1, c2, c3, c4 = st.columns(4)
