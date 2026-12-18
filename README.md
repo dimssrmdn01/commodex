@@ -293,9 +293,9 @@ ORDER BY date_key DESC, asset_id;
 - [x] dbt docs + lineage graph via GitHub Pages
 - [x] Sumber komoditas riil (emas, perak, minyak mentah, Brent) lewat API Ninjas
 - [x] Dashboard menyatukan kripto dan komoditas lewat filter jenis aset
-- [ ] Komoditas di ticker dan tab Pipeline health
+- [x] Retry otomatis (backoff 5, 15, 30 detik) untuk respons kosong dari API Ninjas
+- [x] Komoditas di ticker dan tab Pipeline health
 - [ ] Tab Perbandingan (grafik base 100 dan korelasi antar aset)
-- [ ] Retry otomatis untuk respons kosong dari API
 
 ## Author
 
