@@ -280,8 +280,7 @@ ORDER BY date_key DESC, asset_id;
 - Satuan `change_24h` dari API Ninjas tidak dijelaskan di dokumentasinya. Pipeline memperlakukannya sebagai selisih harga dan menghitung persentasenya sendiri, tetapi asumsi itu belum diverifikasi ke sumber lain.
 - Setiap push ke `main` juga menjalankan ingestion, sehingga Bronze menerima snapshot tambahan di luar jadwal. Deduplikasi di Silver menjaga data tetap bersih.
 - Bronze bersifat append-only, sehingga run ulang pada hari yang sama menambah baris snapshot baru.
-- Respons API Ninjas pernah sesekali kosong, yang membuat run gagal (fail-fast). Re-run biasanya cukup.
-- Tab Pipeline health dan ticker di dashboard saat ini baru mencakup data kripto.
+- Respons API Ninjas pernah sesekali kosong. Ingestion mencoba ulang sampai 3 kali dengan jeda 5, 15, dan 30 detik, dan baru gagal (fail-fast) kalau tetap tidak lengkap.
 - Dashboard di paket gratis Streamlit Community Cloud bisa "tidur" saat lama tidak dikunjungi, dan data di-cache 10 menit.
 
 ## Roadmap
