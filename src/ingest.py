@@ -1,12 +1,13 @@
 import os
 import requests
+import time
 import pandas as pd
 from datetime import datetime, timezone
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 
-load_dotenv()  # baca file .env (kalau ada) untuk pengujian lokal
+load_dotenv()  
 
 # konfigurasi
 DB_USER = os.getenv("DB_USER", "admin")
@@ -65,12 +66,8 @@ def fetch_crypto_data():
     return pd.DataFrame(records)
 
 
-def fetch_commodity_data():
-    """Mengambil snapshot harga komoditas dari API Ninjas"""
-    if not NINJAS_KEY:
-        raise RuntimeError("NINJAS_KEY belum di-set (cek .env atau GitHub Secrets).")
-
-    print("Fetching data komoditas dari API Ninjas...")
+def _fetch_commodity_once():
+    """Satu kali panggilan ke API Ninjas, lalu validasi hasilnya."""
     response = requests.get(
         "https://api.api-ninjas.com/v1/commoditysnapshot",
         headers={"X-Api-Key": NINJAS_KEY},
@@ -103,10 +100,35 @@ def fetch_commodity_data():
         })
 
     missing = set(COMMODITY_SLUGS) - {r["asset_id"] for r in records}
-    if missing:
-        raise ValueError(f"Komoditas tidak ditemukan di respons API: {sorted(missing)}")
+    return records, missing
 
-    return pd.DataFrame(records)
+
+def fetch_commodity_data(delays=(5, 15, 30)):
+    """Mengambil snapshot komoditas dari API Ninjas, dengan retry kalau respons tidak lengkap."""
+    if not NINJAS_KEY:
+        raise RuntimeError("NINJAS_KEY belum di-set (cek .env atau GitHub Secrets).")
+
+    print("Fetching data komoditas dari API Ninjas...")
+    attempts = len(delays) + 1
+    for attempt in range(1, attempts + 1):
+        try:
+            records, missing = _fetch_commodity_once()
+            if not missing:
+                return pd.DataFrame(records)
+            reason = f"komoditas tidak ditemukan: {sorted(missing)}"
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            reason = f"{type(exc).__name__}"
+        except requests.HTTPError as exc:
+            status = exc.response.status_code if exc.response is not None else None
+            if status is not None and 400 <= status < 500 and status != 429:
+                raise  # key salah atau kuota habis: retry tidak akan membantu
+            reason = f"HTTP {status}"
+
+        if attempt == attempts:
+            raise RuntimeError(f"Ingestion komoditas gagal setelah {attempts} percobaan ({reason}).")
+        wait = delays[attempt - 1]
+        print(f"Percobaan {attempt}/{attempts} gagal ({reason}). Coba lagi dalam {wait} detik...")
+        time.sleep(wait)
 
 
 def load_to_bronze(df, table_name):
